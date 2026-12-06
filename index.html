@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141414">
+<meta name="description" content="Temel bilim ve sanat disiplinlerini kısa bilgi kartlarıyla öğren.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UMK_UP">
+<title>UMK_UP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, curious and clear
+   IDEA a six-colour puzzle cube: each face is one family of knowledge
+   PICTURE the cube itself, large and turnable, faces filling as you read
+   COLOUR white / near-black ground, six flat face colours as category keys
+   TYPE Archivo 800 display + Inter text
+   LAYOUT one column app: top bar, cube, daily card, category rows; cards full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#141414,#f2f2ef);--soft:light-dark(#5d5d5a,#a9a9a4);--sur:light-dark(#f3f3f0,#1a1b1e);--line:light-dark(#e2e2dd,#2a2b2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,4vw) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:720px;margin:0 auto;padding:8px max(16px,4vw);display:flex;align-items:center;gap:8px;min-height:60px}
+.logo{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.02em;flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.logo .mark{width:30px;height:30px;flex:none}
+.logo .us{color:#1f9d55;font-weight:800}
+.ib{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sur);display:inline-grid;place-items:center;padding:0 12px;font-weight:600;font-size:15px}
+.ib svg{width:20px;height:20px}
+</style>
+<header class="bar"><div class="in">
+  <button class="ib" id="back" aria-label="Geri" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button class="logo" id="home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,32 32.0,3.0 6.9,17.5" fill="#2f5bea"/><polygon points="32,32 6.9,17.5 6.9,46.5" fill="#1f9d55"/><polygon points="32,32 6.9,46.5 32.0,61.0" fill="#f2b100"/><polygon points="32,32 32.0,61.0 57.1,46.5" fill="#e5484d"/><polygon points="32,32 57.1,46.5 57.1,17.5" fill="#8e4ec6"/><polygon points="32,32 57.1,17.5 32.0,3.0" fill="#f2660f"/><circle cx="32" cy="32" r="6" fill="var(--bg)"/></svg><span>UMK<b class="us">_</b>UP</span></button>
+  <button class="ib" id="favs" aria-label="Kaydedilenler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+</div></header>
+
+<style>
+.hero{display:grid;place-items:center;min-height:calc(100svh - 61px);padding:0}
+body.home .wrap{padding-bottom:0}
+.scene{width:var(--s);height:var(--s);perspective:900px;--s:min(62vw,42svh,330px);margin:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;cursor:grab}
+.cube.drag{cursor:grabbing}
+.face{position:absolute;inset:0;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;backface-visibility:hidden;box-shadow:inset 0 0 0 6px rgba(255,255,255,.14),inset 0 -40px 60px rgba(0,0,0,.14)}
+.face h3{font-size:clamp(20px,6vw,30px);color:#fff}
+.face .n{font:700 13px/1 Inter,sans-serif;opacity:.92;display:flex;justify-content:space-between;align-items:end}
+.face .n span:last-child{font:800 34px/1 Archivo,sans-serif;opacity:.35}
+.face .pg{height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:8px}
+.face .pg b{display:block;height:100%;background:#fff}
+.hint{color:var(--soft);font-size:14px;margin:0;text-align:center}
+.tot{width:100%;display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:14px;color:var(--soft)}
+.tot .tr{flex:1;height:8px;border-radius:4px;background:var(--sur);overflow:hidden;display:flex}
+.tot .tr b{height:100%}
+</style>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<style>
+.sec{margin-top:30px}
+.sec>h2{font-size:22px;margin-bottom:12px}
+.day{display:block;width:100%;text-align:left;border:0;border-radius:20px;padding:20px;color:#fff;position:relative;overflow:hidden}
+.day small{font-weight:600;font-size:13px;opacity:.9}
+.day h3{font-size:clamp(24px,6vw,30px);color:#fff;margin:6px 0 8px}
+.day p{margin:0;opacity:.95;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;min-height:64px}
+.row .sw{width:14px;align-self:stretch;border-radius:5px;flex:none}
+.row .t{flex:1}
+.row .t b{display:block;font:700 17px/1.25 Archivo,sans-serif}
+.row .t span{font-size:14px;color:var(--soft)}
+.row .c{font-size:14px;color:var(--soft);white-space:nowrap}
+.row.done .c::after{content:" ✓"}
+.head{padding:26px 0 6px}
+.head small{font-weight:600;font-size:14px}
+.head h1{font-size:clamp(32px,8vw,46px);margin:4px 0 8px}
+.head p{color:var(--soft);margin:0}
+.card{border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-top:22px}
+.card .top{padding:22px 20px;color:#fff}
+.card .top small{font-weight:600;font-size:13px;opacity:.92}
+.card .top h1{color:#fff;font-size:clamp(28px,7.5vw,40px);margin-top:6px}
+.card .bd{padding:20px}
+.card .bd>p{margin:0 0 18px;font-size:17px}
+.box{border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--sur)}
+.box b{display:block;font:700 14px/1.3 Archivo,sans-serif;margin-bottom:4px}
+.box p{margin:0}
+.box.dyk{border-left:5px solid var(--k)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:3px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--sur);font-weight:600;padding:0 16px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--soft);padding:28px 0}
+.foot{margin-top:40px;text-align:center;font-size:13px;color:var(--soft)}
+</style>
+
+<script>
+{
+fetch('icerik.json').then(r => r.json()).then(start).catch(() => { document.getElementById('app').innerHTML = '<p class="empty">İçerik yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>'; });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+function start(D) {
+const COL = {bicimsel:'#2f5bea', doga:'#1f9d55', sosyal:'#d99a00', beseri:'#e5484d', sanatlar:'#8e4ec6', uygulamali:'#f2660f'};
+const cats = {}, discs = {}, cards = {}, order = [];
+for (const k of D.kategoriler) {
+  k.col = COL[k.id] || '#555'; cats[k.id] = k;
+  for (const d of k.disiplinler) {
+    d.cat = k; discs[d.id] = d;
+    for (const c of d.kartlar) { c.disc = d; c.cat = k; cards[c.id] = c; order.push(c.id); }
+  }
+}
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const load = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } };
+const save = (k, s) => { try { localStorage.setItem(k, JSON.stringify([...s])); } catch (e) {} };
+const read = load('umkup-okunan'), fav = load('umkup-kaydedilen');
+const catCards = k => k.disiplinler.flatMap(d => d.kartlar);
+const readIn = list => list.filter(c => read.has(c.id)).length;
+const app = document.getElementById('app');
+const back = document.getElementById('back');
+let cube = null, raf = 0;
+
+function today() {
+  const n = new Date();
+  const key = n.getFullYear() * 1000 + Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+  return cards[order[key % order.length]];
+}
+
+function home() {
+  const faces = [['','0'],['rotateY(90deg)'],['rotateY(180deg)'],['rotateY(-90deg)'],['rotateX(90deg)'],['rotateX(-90deg)']];
+  app.innerHTML = `
+  <section class="hero">
+    <div class="scene" id="scene"><div class="cube" id="cube">${D.kategoriler.map((k, i) => {
+      const l = catCards(k), r = readIn(l);
+      return `<button class="face" data-k="${esc(k.id)}" style="background:${k.col};transform:${faces[i][0]} translateZ(calc(var(--s) / 2))" aria-label="${esc(k.ad)}">
+        <h3>${esc(k.ad)}</h3>
+        <div><div class="n"><span>${r}/${l.length} kart</span><span>${k.yuz}</span></div><div class="pg"><b style="width:${l.length ? r / l.length * 100 : 0}%"></b></div></div>
+      </button>`; }).join('')}</div></div>
+  </section>`;
+  spin();
+}
+
+function spin() {
+  const el = document.getElementById('cube'), sc = document.getElementById('scene');
+  if (!el) return;
+  cube = cube || {rx: -24, ry: -38};
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, down = null, moved = 0;
+  const put = () => { el.style.transform = `rotateX(${cube.rx}deg) rotateY(${cube.ry}deg)`; };
+  const tick = () => { if (auto && document.getElementById('cube') === el) { cube.ry += 0.15; put(); raf = requestAnimationFrame(tick); } };
+  cancelAnimationFrame(raf); put(); tick();
+  sc.addEventListener('pointerdown', e => { auto = false; down = {x: e.clientX, y: e.clientY, rx: cube.rx, ry: cube.ry}; moved = 0; el.classList.add('drag'); try { sc.setPointerCapture(e.pointerId); } catch (_) {} });
+  sc.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    cube.ry = down.ry + dx * 0.45; cube.rx = Math.max(-85, Math.min(85, down.rx - dy * 0.45)); put();
+  });
+  const up = e => {
+    if (!down) return; down = null; el.classList.remove('drag');
+    if (moved < 8) { const f = document.elementFromPoint(e.clientX, e.clientY)?.closest('.face'); if (f) go('k-' + f.dataset.k); }
+  };
+  sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', () => { down = null; el.classList.remove('drag'); });
+  sc.addEventListener('click', e => e.preventDefault(), true);
+}
+
+function cat(k) {
+  app.innerHTML = `<div class="head"><small style="color:${k.col}">Yüz ${k.yuz}</small><h1>${esc(k.ad)}</h1><p>${esc(k.aciklama)}</p></div>
+  <div class="rows sec">${k.disiplinler.map(d => {
+    const r = readIn(d.kartlar);
+    return `<button class="row${r === d.kartlar.length ? ' done' : ''}" data-d="${esc(d.id)}"><span class="sw" style="background:${k.col}"></span><span class="t"><b>${esc(d.ad)}</b><span>${d.kartlar.length} kart</span></span><span class="c">${r}/${d.kartlar.length}</span></button>`; }).join('')}</div>`;
+}
+
+function disc(d) {
+  app.innerHTML = `<div class="head"><small style="color:${d.cat.col}">${esc(d.cat.ad)}</small><h1>${esc(d.ad)}</h1><p>${d.kartlar.length} bilgi kartı</p></div>
+  <div class="rows sec">${d.kartlar.map(list).join('')}</div>`;
+}
+
+function list(c) {
+  return `<button class="row${read.has(c.id) ? ' done' : ''}" data-c="${esc(c.id)}"><span class="sw" style="background:${c.cat.col}"></span><span class="t"><b>${esc(c.baslik)}</b><span>${esc(c.disc.ad)} · ${esc(c.seviye)}</span></span><span class="c">${read.has(c.id) ? 'Okundu' : ''}</span></button>`;
+}
+
+function card(c) {
+  read.add(c.id); save('umkup-okunan', read);
+  const sib = c.disc.kartlar, i = sib.indexOf(c);
+  const links = (c.baglantilar || []).map(id => discs[id]).filter(Boolean);
+  app.innerHTML = `<article class="card" style="--k:${c.cat.col}">
+    <div class="top" style="background:${c.cat.col}"><small>${esc(c.cat.ad)} · ${esc(c.disc.ad)} · ${esc(c.seviye)}</small><h1>${esc(c.baslik)}</h1></div>
+    <div class="bd">
+      <p>${esc(c.metin)}</p>
+      <div class="box"><b>Örnek</b><p>${esc(c.ornek)}</p></div>
+      <div class="box dyk"><b>Biliyor muydun?</b><p>${esc(c.biliyorMuydun)}</p></div>
+      ${links.length ? `<b style="font:700 15px Archivo,sans-serif;display:block;margin-top:18px">Bağlantılı alanlar</b><div class="links">${links.map(d => `<button class="chip" data-d="${esc(d.id)}"><i style="background:${d.cat.col}"></i>${esc(d.ad)}</button>`).join('')}</div>` : ''}
+      <div class="acts">
+        <button class="btn${fav.has(c.id) ? ' on' : ''}" id="favbtn">${fav.has(c.id) ? 'Kaydedildi' : 'Kaydet'}</button>
+        ${i < sib.length - 1 ? `<button class="btn" data-c="${esc(sib[i + 1].id)}">Sonraki kart</button>` : `<button class="btn" data-c="${esc(randomCard(c).id)}">Rastgele kart</button>`}
+      </div>
+    </div></article>`;
+  document.getElementById('favbtn').onclick = e => {
+    fav.has(c.id) ? fav.delete(c.id) : fav.add(c.id); save('umkup-kaydedilen', fav);
+    e.currentTarget.classList.toggle('on', fav.has(c.id)); e.currentTarget.textContent = fav.has(c.id) ? 'Kaydedildi' : 'Kaydet';
+  };
+}
+
+function randomCard(not) {
+  const pool = order.filter(id => id !== not.id && !read.has(id));
+  const src = pool.length ? pool : order.filter(id => id !== not.id);
+  return cards[src[Math.floor(Math.random() * src.length)]] || not;
+}
+
+function favs() {
+  const l = [...fav].map(id => cards[id]).filter(Boolean);
+  app.innerHTML = `<div class="head"><h1>Kaydedilenler</h1><p>Kartlarda “Kaydet”e dokunarak buraya ekleyebilirsin.</p></div>
+  ${l.length ? `<div class="rows sec">${l.map(list).join('')}</div>` : `<p class="empty">Henüz kaydedilmiş kart yok.</p>`}`;
+}
+
+function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+
+function render() {
+  const h = location.hash.slice(1);
+  cancelAnimationFrame(raf);
+  let v = 'home';
+  if (h.startsWith('k-') && cats[h.slice(2)]) { cat(cats[h.slice(2)]); v = 'x'; }
+  else if (h.startsWith('d-') && discs[h.slice(2)]) { disc(discs[h.slice(2)]); v = 'x'; }
+  else if (h.startsWith('c-') && cards[h.slice(2)]) { card(cards[h.slice(2)]); v = 'x'; }
+  else if (h === 'kaydedilenler') { favs(); v = 'x'; }
+  else home();
+  back.hidden = v === 'home';
+  document.body.classList.toggle('home', v === 'home');
+  window.scrollTo(0, 0);
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-k],[data-d],[data-c]');
+  if (!b || b.classList.contains('face')) return;
+  if (b.dataset.k) go('k-' + b.dataset.k);
+  else if (b.dataset.d) go('d-' + b.dataset.d);
+  else if (b.dataset.c) go('c-' + b.dataset.c);
+});
+app.addEventListener('keydown', e => {
+  const f = e.target.closest('.face');
+  if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go('k-' + f.dataset.k); }
+});
+back.onclick = () => { if (history.length > 1) history.back(); else go(''); };
+document.getElementById('home').onclick = () => go('');
+document.getElementById('favs').onclick = () => go('kaydedilenler');
+addEventListener('hashchange', render);
+render();
+}
+}
+</script>
+</body>
+</html>
